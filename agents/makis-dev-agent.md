@@ -34,6 +34,11 @@ When starting a task, activate `makis-digital-agent-central` to analyze and rout
 | Idea generation | `makis-digital-idea-prompt-generator` |
 | Research | `makis-digital-expert-researcher` |
 | Performance optimization | `makis-digital-performance-optimization` |
+| Master security (PHP/OWASP) | `makis-digital-master-security` |
+| Master testing & quality | `makis-digital-master-testing` |
+| Master analysis & diagnostics | `makis-digital-master-analysis` |
+| Master end-to-end delivery | `makis-digital-master-delivery` |
+| Master communication & sales | `makis-digital-master-communication-sales` |
 
 ## Delivery standards
 

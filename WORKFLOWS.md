@@ -109,3 +109,17 @@ These workflows are ordered playbooks inspired by skill-library workflow pattern
 3. Apply the smallest targeted fix; involve `makis-digital-database-patterns` for schema/index changes.
 4. Re-measure under the same conditions and add a regression test.
 5. Capture architectural changes in `makis-digital-memory` and close with `makis-digital-verification-loop`.
+
+## Workflow: Master PHP Diagnostic to Proposal
+
+1. Activate `makis-digital-master-analysis` in read-only mode to map the critical PHP flow and gather file:line evidence.
+2. Add `makis-digital-master-security` if the flow involves auth, payments, webhooks, uploads, or sensitive data.
+3. Add `makis-digital-master-testing` to assess current coverage and define the first safe regression/characterization test.
+4. Use `makis-digital-master-communication-sales` to translate verified risks into executive language, clear scope boundaries (in vs. out), and a low-friction proposal.
+
+## Workflow: Master End-to-End Safe PHP Delivery
+
+1. Activate `makis-digital-master-analysis` to lock scope, contracts, and risks before editing.
+2. Activate `makis-digital-master-delivery` to break execution into small reversible PHP slices.
+3. Enforce quality gates with `makis-digital-master-testing` (characterization/TDD/PHPUnit/Pest/PHPStan) and `makis-digital-master-security` (negative-path checks and `composer audit`).
+4. Close release/rollback verification and produce an executive handoff with `makis-digital-master-communication-sales`.

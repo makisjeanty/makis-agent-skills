@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## What this repo is
-- This is a reusable skills repository for Codex and other Agent Skills-compatible coding agents. It contains 90 top-level skills under `skills/` (20 Makis Digital + 70 Azure/third-party skills). `skills/` is the single source of truth; root `README.md`, `CATALOG.md`, and `WORKFLOWS.md` describe the repository and its skills.
+- This is a reusable skills repository for Codex and other Agent Skills-compatible coding agents. It contains 95 top-level skills under `skills/` (25 Makis Digital + 70 Azure/third-party skills). `skills/` is the single source of truth; root `README.md`, `CATALOG.md`, and `WORKFLOWS.md` describe the repository and its skills.
 
 ## Structure
 - `skills/` — each top-level skill has a `SKILL.md` and may include `references/`, `scripts/`, `templates/`, or other supporting files.

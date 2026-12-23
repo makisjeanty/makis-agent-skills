@@ -58,6 +58,11 @@ Use this skill as the **entry point** for any `makis-digital` task. It analyzes 
 | Idea shaping / prompt crafting | `makis-digital-idea-prompt-generator` |
 | Research / architecture investigation | `makis-digital-expert-researcher` |
 | Performance tuning / caching / profiling | `makis-digital-performance-optimization` |
+| End-to-end PHP security audit & hardening | `makis-digital-master-security` |
+| PHP testing strategy, legacy characterization & quality gates | `makis-digital-master-testing` |
+| Read-only codebase diagnosis & risk analysis | `makis-digital-master-analysis` |
+| End-to-end PHP delivery, release & rollback | `makis-digital-master-delivery` |
+| Executive communication, scoped proposals & technical sales | `makis-digital-master-communication-sales` |
 
 ## Multi-skill chaining (sequential)
 

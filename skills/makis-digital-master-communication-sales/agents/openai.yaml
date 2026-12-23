@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makis Digital Master Communication & Sales"
+  short_description: "Master technical communication and ethical consultative sales skill: executive summaries, scoped proposals, client messages, and objection handling without hype."
+  default_prompt: "Use $makis-digital-master-communication-sales to translate verified technical findings into clear executive communication, a well-scoped proposal with explicit boundaries, or consultative client messages without hype."

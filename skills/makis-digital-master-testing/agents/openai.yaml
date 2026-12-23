@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makis Digital Master Testing"
+  short_description: "Master testing and quality engineering skill for PHP 8.x, Laravel, and legacy code: characterization tests, TDD, PHPUnit/Pest, PHPStan, and empirical proof."
+  default_prompt: "Use $makis-digital-master-testing to inspect available PHP test gates, design high-signal unit/integration or characterization tests, execute them in isolation, and report verified evidence."

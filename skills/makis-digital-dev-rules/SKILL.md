@@ -111,3 +111,11 @@ Read [references/testing-playbook.md](references/testing-playbook.md) before sta
 - Use `$makis-digital-idea-prompt-generator` to turn vague goals into concrete prompts before delegating to agent-central.
 - Use `$makis-digital-expert-researcher` to investigate architecture, libraries, or patterns before implementing.
 - Use `$makis-digital-performance-optimization` for query tuning, caching, and PHP performance profiling.
+
+## Master skills (5 pillars)
+
+- Use `$makis-digital-master-security` for end-to-end PHP defensive security, threat modeling, OWASP auditing, and hardening.
+- Use `$makis-digital-master-testing` for PHP test strategy, legacy characterization tests, TDD, static analysis, and empirical proof.
+- Use `$makis-digital-master-analysis` for safe read-only PHP diagnostics, critical-flow mapping, and risk prioritization.
+- Use `$makis-digital-master-delivery` for end-to-end PHP delivery with safe incremental slices, release checks, and rollback readiness.
+- Use `$makis-digital-master-communication-sales` to translate verified technical findings into executive communication, scoped proposals, and consultative sales.

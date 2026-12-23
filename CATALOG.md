@@ -2,6 +2,19 @@
 
 This is the local catalog for reusable agent guidance in this skill repository.
 
+## Master skills (5 pillars)
+
+- `makis-digital-master-security`
+  Master PHP defensive security (PHP 8.x, Laravel, legacy): threat modeling, OWASP Top 10 audit, hardening, and negative-path proof.
+- `makis-digital-master-testing`
+  Master PHP testing & quality: legacy characterization tests, TDD, PHPUnit/Pest, static analysis (PHPStan/Psalm), and empirical evidence.
+- `makis-digital-master-analysis`
+  Master technical analysis & diagnostics: safe read-only PHP flow mapping, root-cause evidence, Impact × Effort risk prioritization, and specs.
+- `makis-digital-master-delivery`
+  Master end-to-end PHP delivery: scope locking, safe incremental slices, contract preservation, release/rollback readiness, and handoff.
+- `makis-digital-master-communication-sales`
+  Master technical communication & consultative sales: executive summaries, scoped proposals, client messaging, and honest objection handling without hype.
+
 ## Core skills
 
 - `makis-digital-dev-rules`
@@ -69,6 +82,10 @@ This is the local catalog for reusable agent guidance in this skill repository.
   Start with `makis-digital-expert-researcher` to investigate architecture and patterns, then `makis-digital-agent-central` to implement based on findings.
 - `performance-fix`
   Start with `makis-digital-performance-optimization` to profile and fix the slow path, then `makis-digital-database-patterns` if persistence changes are needed, and finish with `makis-digital-verification-loop`.
+- `master-diagnostic-to-proposal`
+  Start with `makis-digital-master-analysis` (plus `makis-digital-master-security` when auth/payments are involved) to collect verified evidence, then `makis-digital-master-communication-sales` to turn findings into a scoped proposal.
+- `master-safe-php-release`
+  Start with `makis-digital-master-analysis` to lock scope, execute with `makis-digital-master-delivery`, verify with `makis-digital-master-testing` and `makis-digital-master-security`, and deliver executive handoff via `makis-digital-master-communication-sales`.
 
 ## Orchestration
 

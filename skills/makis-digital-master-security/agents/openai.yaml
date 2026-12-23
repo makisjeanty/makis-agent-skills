@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makis Digital Master Security"
+  short_description: "Master defensive security skill for PHP 8.x, Laravel, and legacy codebases: threat modeling, OWASP Top 10 audit, hardening, and negative-path proof."
+  default_prompt: "Use $makis-digital-master-security to map the PHP attack surface, audit OWASP controls by severity, patch critical risks safely, and prove each fix with negative-path tests."

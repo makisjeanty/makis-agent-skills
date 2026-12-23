@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makis Digital Master Delivery"
+  short_description: "Master end-to-end PHP delivery skill: scope locking, safe incremental slices, contract preservation, verification loops, and release/rollback readiness."
+  default_prompt: "Use $makis-digital-master-delivery to plan small reversible PHP implementation slices, preserve existing contracts, verify with tests and security checks, and prepare a release-ready handoff with rollback steps."

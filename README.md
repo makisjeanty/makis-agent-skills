@@ -2,6 +2,19 @@
 
 Reusable local skill repository for Codex and Agent Skills-compatible coding agents.
 
+## Master skills (5 pillars)
+
+- `makis-digital-master-security`
+  Master PHP defensive security: threat modeling, OWASP Top 10 auditing, hardening, and negative-path proof.
+- `makis-digital-master-testing`
+  Master PHP testing & quality: legacy characterization tests, TDD, PHPUnit/Pest, static analysis, and empirical evidence.
+- `makis-digital-master-analysis`
+  Master technical analysis & diagnostics: safe read-only PHP flow mapping, root-cause evidence, risk prioritization, and specs.
+- `makis-digital-master-delivery`
+  Master end-to-end PHP delivery: scope locking, incremental slices, contract preservation, release/rollback readiness, and handoff.
+- `makis-digital-master-communication-sales`
+  Master technical communication & consultative sales: executive updates, scoped proposals, client messaging, and honest objection handling.
+
 ## Included skills
 
 - `makis-digital-dev-rules`
@@ -133,7 +146,7 @@ Then restart Claude Code. The agents will appear in the agent selector.
 
 | Agent | Purpose |
 |---|---|
-| `makis-dev-agent` | Full-stack PHP dev using all 20 Makis Digital skills |
+| `makis-dev-agent` | Full-stack PHP dev using all 25 Makis Digital skills |
 | `makis-security-agent` | Security specialist for reviews and hardening |
 
 ## Validate locally

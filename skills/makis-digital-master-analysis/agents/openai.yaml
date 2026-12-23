@@ -1,0 +1,4 @@
+interface:
+  display_name: "Makis Digital Master Analysis"
+  short_description: "Master technical analysis and diagnostic skill for PHP codebases: read-only critical-flow mapping, root-cause evidence, risk prioritization, and specs."
+  default_prompt: "Use $makis-digital-master-analysis to inspect the PHP codebase in read-only mode, trace the critical flow end-to-end with file:line evidence, prioritize risks by impact and effort, and recommend the safest next step."
