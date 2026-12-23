@@ -100,3 +100,16 @@ teardown() {
   diff "$TEMP_REPO/skills/makis-digital-dev-rules/references/knowledge/decisions.md" \
        "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge/decisions.md"
 }
+
+@test "syncs dev-rules skill-catalog and workflows into agent-central" {
+  echo "# Catalog v2"   > "$TEMP_REPO/skills/makis-digital-dev-rules/references/skill-catalog.md"
+  echo "# Workflows v2" > "$TEMP_REPO/skills/makis-digital-dev-rules/references/workflows.md"
+  mkdir -p "$TEMP_REPO/skills/makis-digital-agent-central/references/knowledge"
+
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  diff "$TEMP_REPO/skills/makis-digital-dev-rules/references/skill-catalog.md" \
+       "$TEMP_REPO/skills/makis-digital-agent-central/references/knowledge/skill-catalog.md"
+  diff "$TEMP_REPO/skills/makis-digital-dev-rules/references/workflows.md" \
+       "$TEMP_REPO/skills/makis-digital-agent-central/references/knowledge/workflows.md"
+}

@@ -13,6 +13,21 @@ ALLOWED_FRONTMATTER_KEYS = {
     "allowed-tools",
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+OWNED_SKILL_REF_PATTERN = re.compile(r"\bmakis-digital-[a-z0-9]+(?:-[a-z0-9]+)*\b")
+AGENTS_TOTAL_PATTERN = re.compile(r"(\d+) top-level skills")
+AGENTS_OWNED_PATTERN = re.compile(r"(\d+) Makis Digital")
+README_OWNED_PATTERN = re.compile(r"all (\d+) Makis Digital skills")
+
+REGISTRY_SURFACES: tuple[tuple[str, bool], ...] = (
+    ("CATALOG.md", True),
+    ("README.md", False),
+    ("agents/makis-dev-agent.md", True),
+    ("skills/makis-digital-dev-rules/SKILL.md", True),
+    ("skills/makis-digital-dev-rules/references/skill-catalog.md", True),
+    ("skills/makis-digital-agent-central/SKILL.md", True),
+    ("skills/makis-digital-agent-central/references/knowledge/skill-catalog.md", True),
+)
+SYNCED_AGENT_CENTRAL_FILES = ("skill-catalog.md", "workflows.md")
 
 
 def parse_frontmatter(skill_path: Path) -> dict[str, object]:
@@ -118,6 +133,101 @@ def validate_skill(skill_dir: Path) -> list[str]:
     return errors
 
 
+def validate_registry_sync(
+    repo_root: Path,
+    owned_skill_names: list[str],
+    total_skill_count: int,
+) -> list[str]:
+    errors: list[str] = []
+    owned_set = set(owned_skill_names)
+
+    for rel_path, check_extra in REGISTRY_SURFACES:
+        surface = repo_root / rel_path
+        if not surface.exists():
+            continue
+
+        content = surface.read_text(encoding="utf-8")
+        referenced = set(OWNED_SKILL_REF_PATTERN.findall(content))
+
+        for missing in sorted(owned_set - referenced):
+            errors.append(f"{rel_path}: missing skill registration for '{missing}'")
+
+        if check_extra:
+            for extra in sorted(referenced - owned_set):
+                errors.append(f"{rel_path}: unknown skill reference '{extra}'")
+
+    dev_rules_refs = repo_root / "skills" / "makis-digital-dev-rules" / "references"
+    agent_central_knowledge = (
+        repo_root / "skills" / "makis-digital-agent-central" / "references" / "knowledge"
+    )
+    for filename in SYNCED_AGENT_CENTRAL_FILES:
+        src = dev_rules_refs / filename
+        dst = agent_central_knowledge / filename
+        if src.exists() and dst.exists():
+            if src.read_text(encoding="utf-8").splitlines() != dst.read_text(encoding="utf-8").splitlines():
+                errors.append(
+                    f"skills/makis-digital-agent-central/references/knowledge/{filename}: "
+                    "out of sync with makis-digital-dev-rules (run: make sync-knowledge)"
+                )
+
+    agents_md = repo_root / "AGENTS.md"
+    if agents_md.exists():
+        agents_text = agents_md.read_text(encoding="utf-8")
+        total_match = AGENTS_TOTAL_PATTERN.search(agents_text)
+        if total_match and int(total_match.group(1)) != total_skill_count:
+            errors.append(
+                f"AGENTS.md: top-level skills count is {total_match.group(1)}, expected {total_skill_count}"
+            )
+        owned_match = AGENTS_OWNED_PATTERN.search(agents_text)
+        if owned_match and int(owned_match.group(1)) != len(owned_skill_names):
+            errors.append(
+                f"AGENTS.md: Makis Digital skills count is {owned_match.group(1)}, expected {len(owned_skill_names)}"
+            )
+
+    readme_md = repo_root / "README.md"
+    if readme_md.exists():
+        readme_text = readme_md.read_text(encoding="utf-8")
+        readme_match = README_OWNED_PATTERN.search(readme_text)
+        if readme_match and int(readme_match.group(1)) != len(owned_skill_names):
+            errors.append(
+                f"README.md: agent table skill count is {readme_match.group(1)}, expected {len(owned_skill_names)}"
+            )
+
+    return errors
+
+
+def validate_knowledge_sync(skills_root: Path, owned_skill_dirs: list[Path]) -> list[str]:
+    source_knowledge = skills_root / "makis-digital-dev-rules" / "references" / "knowledge"
+    if not source_knowledge.exists():
+        return []
+
+    source_files = {
+        path.name: path.read_text(encoding="utf-8").splitlines()
+        for path in sorted(source_knowledge.glob("*.md"))
+    }
+    errors: list[str] = []
+
+    for skill_dir in owned_skill_dirs:
+        if skill_dir.name == "makis-digital-dev-rules" or (skill_dir / ".no-sync").exists():
+            continue
+
+        dest_knowledge = skill_dir / "references" / "knowledge"
+        for filename, expected_lines in source_files.items():
+            dest_file = dest_knowledge / filename
+            if not dest_file.exists():
+                errors.append(
+                    f"{skill_dir.name}: missing knowledge file references/knowledge/{filename} "
+                    "(run: make sync-knowledge)"
+                )
+            elif dest_file.read_text(encoding="utf-8").splitlines() != expected_lines:
+                errors.append(
+                    f"{skill_dir.name}: out-of-sync knowledge file references/knowledge/{filename} "
+                    "(run: make sync-knowledge)"
+                )
+
+    return errors
+
+
 def main() -> int:  # pragma: no cover
     repo_root = Path(__file__).resolve().parent.parent
     skills_root = repo_root / "skills"
@@ -126,11 +236,8 @@ def main() -> int:  # pragma: no cover
         print("skills directory not found", file=sys.stderr)
         return 1
 
-    skill_dirs = sorted(
-        path
-        for path in skills_root.iterdir()
-        if path.is_dir() and path.name.startswith("makis-digital-")
-    )
+    all_skill_dirs = sorted(path for path in skills_root.iterdir() if path.is_dir())
+    skill_dirs = [path for path in all_skill_dirs if path.name.startswith("makis-digital-")]
     if not skill_dirs:
         print("No Makis Digital skill directories found", file=sys.stderr)
         return 1
@@ -138,6 +245,11 @@ def main() -> int:  # pragma: no cover
     all_errors: list[str] = []
     for skill_dir in skill_dirs:
         all_errors.extend(validate_skill(skill_dir))
+
+    all_errors.extend(
+        validate_registry_sync(repo_root, [path.name for path in skill_dirs], len(all_skill_dirs))
+    )
+    all_errors.extend(validate_knowledge_sync(skills_root, skill_dirs))
 
     if all_errors:
         print("Skill validation failed:", file=sys.stderr)

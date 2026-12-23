@@ -14,6 +14,8 @@ _spec.loader.exec_module(_mod)
 
 parse_frontmatter = _mod.parse_frontmatter
 validate_skill = _mod.validate_skill
+validate_registry_sync = _mod.validate_registry_sync
+validate_knowledge_sync = _mod.validate_knowledge_sync
 main = _mod.main
 
 
@@ -248,3 +250,135 @@ class TestValidateSkill:
 
         assert main() == 0
         assert "Validated 1 owned skill(s) successfully." in capsys.readouterr().out
+
+
+# ── validate_registry_sync ─────────────────────────────────────────────────
+
+
+class TestValidateRegistrySync:
+    def _build_synced_repo(self, tmp_path: Path, skill_names: list[str], total_count: int) -> None:
+        listed = "\n".join(f"- `{name}`" for name in skill_names)
+        (tmp_path / "CATALOG.md").write_text(listed, encoding="utf-8")
+        (tmp_path / "README.md").write_text(
+            f"{listed}\nExample: makis-digital-my-new-skill\n"
+            f"| `makis-dev-agent` | using all {len(skill_names)} Makis Digital skills |\n",
+            encoding="utf-8",
+        )
+        (tmp_path / "AGENTS.md").write_text(
+            f"Contains {total_count} top-level skills ({len(skill_names)} Makis Digital).\n",
+            encoding="utf-8",
+        )
+        (tmp_path / "agents").mkdir(exist_ok=True)
+        (tmp_path / "agents" / "makis-dev-agent.md").write_text(listed, encoding="utf-8")
+
+        dev_refs = tmp_path / "skills" / "makis-digital-dev-rules" / "references"
+        dev_refs.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "skills" / "makis-digital-dev-rules" / "SKILL.md").write_text(
+            listed, encoding="utf-8"
+        )
+        (dev_refs / "skill-catalog.md").write_text(listed, encoding="utf-8")
+        (dev_refs / "workflows.md").write_text("# Workflows\n", encoding="utf-8")
+
+        ac_knowledge = (
+            tmp_path / "skills" / "makis-digital-agent-central" / "references" / "knowledge"
+        )
+        ac_knowledge.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "skills" / "makis-digital-agent-central" / "SKILL.md").write_text(
+            listed, encoding="utf-8"
+        )
+        (ac_knowledge / "skill-catalog.md").write_text(listed, encoding="utf-8")
+        (ac_knowledge / "workflows.md").write_text("# Workflows\n", encoding="utf-8")
+
+    def test_synced_repo_passes_and_allows_readme_example(self, tmp_path):
+        skills = ["makis-digital-dev-rules", "makis-digital-agent-central"]
+        self._build_synced_repo(tmp_path, skills, total_count=5)
+        assert validate_registry_sync(tmp_path, skills, total_skill_count=5) == []
+
+    def test_missing_skill_in_catalog_reported(self, tmp_path):
+        skills = ["makis-digital-dev-rules", "makis-digital-agent-central"]
+        self._build_synced_repo(tmp_path, skills, total_count=2)
+        (tmp_path / "CATALOG.md").write_text("- `makis-digital-dev-rules`\n", encoding="utf-8")
+        errors = validate_registry_sync(tmp_path, skills, total_skill_count=2)
+        assert any("CATALOG.md: missing skill registration for 'makis-digital-agent-central'" in e for e in errors)
+
+    def test_unknown_skill_reference_in_strict_surface_reported(self, tmp_path):
+        skills = ["makis-digital-dev-rules", "makis-digital-agent-central"]
+        self._build_synced_repo(tmp_path, skills, total_count=2)
+        (tmp_path / "CATALOG.md").write_text(
+            "- `makis-digital-dev-rules`\n- `makis-digital-agent-central`\n- `makis-digital-ghost`\n",
+            encoding="utf-8",
+        )
+        errors = validate_registry_sync(tmp_path, skills, total_skill_count=2)
+        assert any("CATALOG.md: unknown skill reference 'makis-digital-ghost'" in e for e in errors)
+
+    def test_agent_central_mirror_drift_reported(self, tmp_path):
+        skills = ["makis-digital-dev-rules", "makis-digital-agent-central"]
+        self._build_synced_repo(tmp_path, skills, total_count=2)
+        (
+            tmp_path / "skills" / "makis-digital-agent-central" / "references" / "knowledge" / "workflows.md"
+        ).write_text("# Outdated workflows\n", encoding="utf-8")
+        errors = validate_registry_sync(tmp_path, skills, total_skill_count=2)
+        assert any("workflows.md: out of sync" in e for e in errors)
+
+    def test_agents_md_and_readme_count_mismatches_reported(self, tmp_path):
+        skills = ["makis-digital-dev-rules", "makis-digital-agent-central"]
+        self._build_synced_repo(tmp_path, skills, total_count=5)
+        (tmp_path / "AGENTS.md").write_text(
+            "Contains 99 top-level skills (9 Makis Digital).\n", encoding="utf-8"
+        )
+        (tmp_path / "README.md").write_text(
+            "- `makis-digital-dev-rules`\n- `makis-digital-agent-central`\n"
+            "| `makis-dev-agent` | using all 1 Makis Digital skills |\n",
+            encoding="utf-8",
+        )
+        errors = validate_registry_sync(tmp_path, skills, total_skill_count=5)
+        assert any("AGENTS.md: top-level skills count is 99, expected 5" in e for e in errors)
+        assert any("AGENTS.md: Makis Digital skills count is 9, expected 2" in e for e in errors)
+        assert any("README.md: agent table skill count is 1, expected 2" in e for e in errors)
+
+
+# ── validate_knowledge_sync ────────────────────────────────────────────────
+
+
+class TestValidateKnowledgeSync:
+    def _setup_knowledge_repo(self, tmp_path: Path) -> tuple[Path, list[Path]]:
+        skills_root = tmp_path / "skills"
+        dev_knowledge = skills_root / "makis-digital-dev-rules" / "references" / "knowledge"
+        dev_knowledge.mkdir(parents=True)
+        (dev_knowledge / "decisions.md").write_text("# Decisions v1\n", encoding="utf-8")
+
+        skill_a = skills_root / "makis-digital-alpha"
+        (skill_a / "references" / "knowledge").mkdir(parents=True)
+        (skill_a / "references" / "knowledge" / "decisions.md").write_text(
+            "# Decisions v1\n", encoding="utf-8"
+        )
+
+        skill_nosync = skills_root / "makis-digital-custom"
+        (skill_nosync / "references" / "knowledge").mkdir(parents=True)
+        (skill_nosync / ".no-sync").write_text("", encoding="utf-8")
+        (skill_nosync / "references" / "knowledge" / "decisions.md").write_text(
+            "# Custom\n", encoding="utf-8"
+        )
+
+        return skills_root, [skills_root / "makis-digital-dev-rules", skill_a, skill_nosync]
+
+    def test_no_dev_rules_knowledge_dir_returns_empty(self, tmp_path):
+        assert validate_knowledge_sync(tmp_path, []) == []
+
+    def test_synced_knowledge_and_no_sync_skill_pass(self, tmp_path):
+        skills_root, dirs = self._setup_knowledge_repo(tmp_path)
+        assert validate_knowledge_sync(skills_root, dirs) == []
+
+    def test_missing_knowledge_file_reported(self, tmp_path):
+        skills_root, dirs = self._setup_knowledge_repo(tmp_path)
+        (skills_root / "makis-digital-alpha" / "references" / "knowledge" / "decisions.md").unlink()
+        errors = validate_knowledge_sync(skills_root, dirs)
+        assert any("makis-digital-alpha: missing knowledge file" in e for e in errors)
+
+    def test_out_of_sync_knowledge_file_reported(self, tmp_path):
+        skills_root, dirs = self._setup_knowledge_repo(tmp_path)
+        (
+            skills_root / "makis-digital-alpha" / "references" / "knowledge" / "decisions.md"
+        ).write_text("# Stale\n", encoding="utf-8")
+        errors = validate_knowledge_sync(skills_root, dirs)
+        assert any("makis-digital-alpha: out-of-sync knowledge file" in e for e in errors)
