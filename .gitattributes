@@ -1,0 +1,5 @@
+# WSL and CI execute these files with Unix line endings.
+*.sh text eol=lf
+*.bats text eol=lf
+.githooks/* text eol=lf
+Makefile text eol=lf

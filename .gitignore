@@ -5,3 +5,17 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local secrets
+.env
+*.key
+
+# Generated agent mirrors and temporary demo artifacts (skills/ is the single source of truth)
+.agents/
+.claude/
+agent/
+.superpowers/
+
+# Local personal operational notes (kept locally, not committed)
+plans/operacao-piloto-makis.md
+plans/viurs-verificacao-pagamentos.md
