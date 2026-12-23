@@ -1,8 +1,23 @@
 #!/usr/bin/env bash
-# Sync all repository skills to ~/.claude/skills/ for Claude Code.
-# Usage: bash scripts/sync-to-claude.sh
+# Sync repository skills to ~/.claude/skills/ for Claude Code.
+# Usage: bash scripts/sync-to-claude.sh [--makis-only]
 
 set -uo pipefail
+
+MAKIS_ONLY=false
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --makis-only)
+      MAKIS_ONLY=true
+      ;;
+    *)
+      echo "Error: Unknown option: $1" >&2
+      echo "Usage: bash scripts/sync-to-claude.sh [--makis-only]" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 SKILLS_SOURCE="$REPO_ROOT/skills"
@@ -20,7 +35,13 @@ count=0
 failed_skills=()
 
 for skill_dir in "$SKILLS_SOURCE"/*/; do
+  [ -d "$skill_dir" ] || continue
   skill_name="$(basename "$skill_dir")"
+
+  if [ "$MAKIS_ONLY" = true ] && [[ "$skill_name" != makis-digital-* ]]; then
+    continue
+  fi
+
   dest="$SKILLS_DEST/$skill_name"
 
   if [ -d "$dest" ]; then

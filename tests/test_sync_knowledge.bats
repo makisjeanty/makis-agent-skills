@@ -12,15 +12,18 @@ setup() {
   echo "# Architecture" > "$SOURCE_KNOWLEDGE/architecture-current.md"
   echo "# Decisions"    > "$SOURCE_KNOWLEDGE/decisions.md"
 
-  # Skill A — will be synced
-  mkdir -p "$TEMP_REPO/skills/skill-a/references/knowledge"
+  # Owned Skill A — will be synced
+  mkdir -p "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge"
 
-  # Skill B — will be synced (no .no-sync)
-  mkdir -p "$TEMP_REPO/skills/skill-b/references/knowledge"
+  # Owned Skill B — will be synced (no .no-sync)
+  mkdir -p "$TEMP_REPO/skills/makis-digital-skill-b/references/knowledge"
 
-  # Skill C — will be skipped (.no-sync present)
-  mkdir -p "$TEMP_REPO/skills/skill-c/references/knowledge"
-  touch "$TEMP_REPO/skills/skill-c/.no-sync"
+  # Owned Skill C — will be skipped (.no-sync present)
+  mkdir -p "$TEMP_REPO/skills/makis-digital-skill-c/references/knowledge"
+  touch "$TEMP_REPO/skills/makis-digital-skill-c/.no-sync"
+
+  # Third-party skill — must never be touched
+  mkdir -p "$TEMP_REPO/skills/third-party-skill"
 
   export REPO_ROOT="$TEMP_REPO"
 }
@@ -29,29 +32,35 @@ teardown() {
   rm -rf "$TEMP_REPO"
 }
 
-@test "copies knowledge files to skills without .no-sync" {
+@test "copies knowledge files to owned skills without .no-sync" {
   run bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [ -f "$TEMP_REPO/skills/skill-a/references/knowledge/architecture-current.md" ]
-  [ -f "$TEMP_REPO/skills/skill-a/references/knowledge/decisions.md" ]
+  [ -f "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge/architecture-current.md" ]
+  [ -f "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge/decisions.md" ]
 }
 
-@test "copies knowledge files to all eligible skills" {
+@test "copies knowledge files to all eligible owned skills" {
   run bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [ -f "$TEMP_REPO/skills/skill-b/references/knowledge/architecture-current.md" ]
+  [ -f "$TEMP_REPO/skills/makis-digital-skill-b/references/knowledge/architecture-current.md" ]
 }
 
 @test "skips skill with .no-sync marker" {
   run bash "$SCRIPT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Skipped skill-c"* ]]
+  [[ "$output" == *"Skipped makis-digital-skill-c"* ]]
 }
 
 @test "does not overwrite customised knowledge in .no-sync skill" {
-  echo "# Custom content" > "$TEMP_REPO/skills/skill-c/references/knowledge/architecture-current.md"
+  echo "# Custom content" > "$TEMP_REPO/skills/makis-digital-skill-c/references/knowledge/architecture-current.md"
   bash "$SCRIPT"
-  grep -q "Custom content" "$TEMP_REPO/skills/skill-c/references/knowledge/architecture-current.md"
+  grep -q "Custom content" "$TEMP_REPO/skills/makis-digital-skill-c/references/knowledge/architecture-current.md"
+}
+
+@test "does not touch third-party skills" {
+  run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ ! -d "$TEMP_REPO/skills/third-party-skill/references" ]
 }
 
 @test "does not sync knowledge back to dev-rules itself" {
@@ -80,14 +89,14 @@ teardown() {
 }
 
 @test "creates references/knowledge dir in skill if missing" {
-  rm -rf "$TEMP_REPO/skills/skill-a/references/knowledge"
+  rm -rf "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge"
   bash "$SCRIPT"
-  [ -d "$TEMP_REPO/skills/skill-a/references/knowledge" ]
-  [ -f "$TEMP_REPO/skills/skill-a/references/knowledge/architecture-current.md" ]
+  [ -d "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge" ]
+  [ -f "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge/architecture-current.md" ]
 }
 
 @test "synced files match source content" {
   bash "$SCRIPT"
   diff "$TEMP_REPO/skills/makis-digital-dev-rules/references/knowledge/decisions.md" \
-       "$TEMP_REPO/skills/skill-a/references/knowledge/decisions.md"
+       "$TEMP_REPO/skills/makis-digital-skill-a/references/knowledge/decisions.md"
 }

@@ -27,7 +27,7 @@ python3 scripts/validate-markdown-links.py \
   || fail "validate-markdown-links failed — fix broken links before committing"
 
 # 3. Python unit tests with coverage
-python -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-fail-under=100 \
+python3 -m pytest tests/ -q --cov=scripts --cov-report=term-missing --cov-fail-under=100 \
   && ok "pytest (100% coverage)" \
   || fail "Python tests failed — fix before committing"
 

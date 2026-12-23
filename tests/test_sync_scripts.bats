@@ -168,3 +168,27 @@ MOCKEOF
   [ "$status" -eq 1 ]
   [[ "$output" == *"skill-bad"* ]]
 }
+
+@test "sync-to-claude --makis-only skips third-party skills" {
+  FAKE_ROOT="$TEMP_DIR/fake-repo-makis"
+  mkdir -p "$FAKE_ROOT/skills/makis-digital-example"
+  echo "owned" > "$FAKE_ROOT/skills/makis-digital-example/SKILL.md"
+  mkdir -p "$FAKE_ROOT/skills/third-party-example"
+  echo "external" > "$FAKE_ROOT/skills/third-party-example/SKILL.md"
+
+  export CLAUDE_HOME="$TEMP_DIR/claude"
+  export REPO_ROOT="$FAKE_ROOT"
+  run bash "$SYNC_CLAUDE_SCRIPT" --makis-only
+
+  [ "$status" -eq 0 ]
+  [ -d "$TEMP_DIR/claude/skills/makis-digital-example" ]
+  [ ! -d "$TEMP_DIR/claude/skills/third-party-example" ]
+  [[ "$output" == *"1 skill(s) synced"* ]]
+}
+
+@test "sync-to-claude rejects unknown options" {
+  export CLAUDE_HOME="$TEMP_DIR/claude"
+  run bash "$SYNC_CLAUDE_SCRIPT" --unknown-flag
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Unknown option"* ]]
+}

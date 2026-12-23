@@ -14,6 +14,7 @@ _spec.loader.exec_module(_mod)
 
 parse_frontmatter = _mod.parse_frontmatter
 validate_skill = _mod.validate_skill
+main = _mod.main
 
 
 # ── helpers ────────────────────────────────────────────────────────────────
@@ -229,3 +230,21 @@ class TestValidateSkill:
         skill_dir.mkdir()
         errors = validate_skill(skill_dir)
         assert all("named-skill" in e for e in errors)
+
+    def test_main_validates_owned_skills_only(self, tmp_path, monkeypatch, capsys):
+        scripts_dir = tmp_path / "scripts"
+        scripts_dir.mkdir()
+        monkeypatch.setattr(_mod, "__file__", str(scripts_dir / "validate-skills.py"))
+
+        skills_root = tmp_path / "skills"
+        skills_root.mkdir()
+        make_valid_skill(skills_root, name="makis-digital-example")
+        imported_skill = skills_root / "upstream-skill"
+        imported_skill.mkdir()
+        write_skill_md(
+            imported_skill,
+            "---\nname: upstream-skill\ndescription: Imported skill\ncompatibility: any\n---\n",
+        )
+
+        assert main() == 0
+        assert "Validated 1 owned skill(s) successfully." in capsys.readouterr().out

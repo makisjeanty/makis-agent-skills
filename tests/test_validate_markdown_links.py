@@ -15,6 +15,7 @@ _spec.loader.exec_module(_mod)
 normalize_target = _mod.normalize_target
 is_external_target = _mod.is_external_target
 validate_markdown_file = _mod.validate_markdown_file
+main = _mod.main
 
 
 # ── normalize_target ───────────────────────────────────────────────────────
@@ -58,6 +59,9 @@ class TestIsExternalTarget:
 
     def test_anchor_is_external(self):
         assert is_external_target("#section") is True
+
+    def test_vscode_uri_is_external(self):
+        assert is_external_target("vscode://extension/path") is True
 
     def test_relative_path_is_not_external(self):
         assert is_external_target("file.md") is False
@@ -158,3 +162,31 @@ class TestValidateMarkdownFile:
         self._write(tmp_path, "other.md", "# Other")
         md = self._write(tmp_path, "source.md", "[link](<other.md>)")
         assert validate_markdown_file(md, tmp_path) == []
+
+    def test_main_checks_owned_docs_not_mirrors_or_imported_skills(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        scripts_dir = tmp_path / "scripts"
+        scripts_dir.mkdir()
+        monkeypatch.setattr(_mod, "__file__", str(scripts_dir / "validate-markdown-links.py"))
+
+        (tmp_path / "README.md").write_text("[skill](skills/makis-digital-example/SKILL.md)")
+        owned_skill = tmp_path / "skills" / "makis-digital-example"
+        owned_skill.mkdir(parents=True)
+        (owned_skill / "SKILL.md").write_text("# Owned skill")
+
+        imported_skill = tmp_path / "skills" / "upstream-skill"
+        imported_skill.mkdir()
+        (imported_skill / "SKILL.md").write_text("[missing](missing.md)")
+
+        for mirror in (".agents", ".claude", "agent"):
+            mirror_skill = tmp_path / mirror / "skills" / "example"
+            mirror_skill.mkdir(parents=True)
+            (mirror_skill / "README.md").write_text("[missing](missing.md)")
+
+        generated = tmp_path / ".superpowers" / "sdd"
+        generated.mkdir(parents=True)
+        (generated / "progress.md").write_bytes(b"invalid \x97 utf-8")
+
+        assert main() == 0
+        assert "Validated markdown links in 2 file(s) successfully." in capsys.readouterr().out

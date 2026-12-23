@@ -126,9 +126,13 @@ def main() -> int:  # pragma: no cover
         print("skills directory not found", file=sys.stderr)
         return 1
 
-    skill_dirs = sorted(path for path in skills_root.iterdir() if path.is_dir())
+    skill_dirs = sorted(
+        path
+        for path in skills_root.iterdir()
+        if path.is_dir() and path.name.startswith("makis-digital-")
+    )
     if not skill_dirs:
-        print("No skill directories found", file=sys.stderr)
+        print("No Makis Digital skill directories found", file=sys.stderr)
         return 1
 
     all_errors: list[str] = []
@@ -141,7 +145,7 @@ def main() -> int:  # pragma: no cover
             print(f"- {error}", file=sys.stderr)
         return 1
 
-    print(f"Validated {len(skill_dirs)} skill(s) successfully.")
+    print(f"Validated {len(skill_dirs)} owned skill(s) successfully.")
     return 0
 
 

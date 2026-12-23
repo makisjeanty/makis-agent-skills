@@ -7,7 +7,8 @@ from urllib.parse import unquote
 
 
 MARKDOWN_LINK_PATTERN = re.compile(r"(?<!\!)\[[^\]]+\]\(([^)]+)\)")
-EXCLUDED_PREFIXES = ("http://", "https://", "mailto:", "#")
+URL_SCHEME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+EXCLUDED_ROOTS = {".agents", ".claude", ".superpowers", "agent"}
 
 
 def normalize_target(raw_target: str) -> str:
@@ -18,13 +19,13 @@ def normalize_target(raw_target: str) -> str:
 
 
 def is_external_target(target: str) -> bool:
-    return target.startswith(EXCLUDED_PREFIXES)
+    return target.startswith("#") or URL_SCHEME_PATTERN.match(target) is not None
 
 
 def validate_markdown_file(markdown_file: Path, repo_root: Path) -> list[str]:
     errors: list[str] = []
     content = markdown_file.read_text(encoding="utf-8")
-    relative_file = markdown_file.relative_to(repo_root)
+    relative_file = markdown_file.relative_to(repo_root).as_posix()
 
     for match in MARKDOWN_LINK_PATTERN.finditer(content):
         raw_target = normalize_target(match.group(1))
@@ -45,7 +46,16 @@ def validate_markdown_file(markdown_file: Path, repo_root: Path) -> list[str]:
 
 def main() -> int:  # pragma: no cover
     repo_root = Path(__file__).resolve().parent.parent
-    markdown_files = sorted(repo_root.rglob("*.md"))
+    markdown_files = []
+    for markdown_file in sorted(repo_root.rglob("*.md")):
+        relative_parts = markdown_file.relative_to(repo_root).parts
+        if relative_parts[0] in EXCLUDED_ROOTS:
+            continue
+        if relative_parts[0] == "skills" and (
+            len(relative_parts) < 2 or not relative_parts[1].startswith("makis-digital-")
+        ):
+            continue
+        markdown_files.append(markdown_file)
 
     if not markdown_files:
         print("No markdown files found.", file=sys.stderr)

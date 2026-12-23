@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Propagate shared knowledge files from makis-digital-dev-rules to all other skills.
-# Skills with a .no-sync marker file are skipped.
+# Propagate shared knowledge files from makis-digital-dev-rules to all other Makis Digital skills.
+# Third-party skills and skills with a .no-sync marker file are skipped.
 # Usage: bash scripts/sync-knowledge.sh
 
 set -euo pipefail
@@ -17,7 +17,8 @@ fi
 synced=0
 skipped=0
 
-for skill_dir in "$SKILLS_ROOT"/*/; do
+for skill_dir in "$SKILLS_ROOT"/makis-digital-*/; do
+  [ -d "$skill_dir" ] || continue
   skill_name="$(basename "$skill_dir")"
 
   # Never sync back to the source skill
