@@ -37,6 +37,7 @@ also run if `bats` is available.
    ```bash
    make validate-all
    ```
+   These validators cover Makis Digital skills and maintained project docs; imported skills, generated mirrors, and support artifacts are excluded.
 
 ## Skill structure
 

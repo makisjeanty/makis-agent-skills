@@ -38,6 +38,12 @@ Reusable local skill repository for Codex and Agent Skills-compatible coding age
   PSR-3 structured logging with appropriate levels, context enrichment, and security-aware practices.
 - `makis-digital-dependency-management`
   Composer workflows, update strategies, security auditing, and version policies.
+- `makis-digital-idea-prompt-generator`
+  Turns broad goals into focused ideas and ready-to-use prompts for agent-central.
+- `makis-digital-expert-researcher`
+  Investigates codebases, patterns, libraries, and architectures before implementation.
+- `makis-digital-performance-optimization`
+  Profiles slow paths, fixes N+1 queries, adds caching, and tunes PHP/MySQL performance.
 
 ## Repository layout
 
@@ -65,13 +71,22 @@ Reusable local skill repository for Codex and Agent Skills-compatible coding age
 ### To Codex (Windows)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\sync-to-codex.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-to-codex.ps1 -MakisOnly -WhatIf
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-to-codex.ps1 -MakisOnly
+powershell -ExecutionPolicy Bypass -File .\tests\test_sync_codex.ps1
 ```
 
-### To Claude Code (Linux)
+Omit `-MakisOnly` to include third-party skills. Use `-Name makis-digital-agent-central`
+to select one skill. Existing directories are skipped by default. With `-Update`,
+the script moves the previous copy to `$CODEX_HOME/skill-backups/<id>/` before
+installing the replacement. Preview updates with `-WhatIf`. The default home is
+`~/.codex`. Restart your session to refresh the skill list.
+
+### To Claude Code (Linux / WSL)
 
 ```bash
-bash scripts/sync-to-claude.sh
+bash scripts/sync-to-claude.sh --makis-only   # Only Makis Digital skills
+bash scripts/sync-to-claude.sh                # All repository skills
 ```
 
 Restart your agent tool so newly installed or updated skills are picked up.
@@ -118,7 +133,7 @@ Then restart Claude Code. The agents will appear in the agent selector.
 
 | Agent | Purpose |
 |---|---|
-| `makis-dev-agent` | Full-stack PHP dev using all 17 skills |
+| `makis-dev-agent` | Full-stack PHP dev using all 20 Makis Digital skills |
 | `makis-security-agent` | Security specialist for reviews and hardening |
 
 ## Validate locally
