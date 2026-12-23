@@ -1,7 +1,7 @@
-# Projects CRUD Pattern
+# CRUD Refactor & Module Pattern (PHP)
 
-- Web CRUD is routed through `config/routes.php`.
-- Admin CRUD is currently handled in `src/Controllers/AdminController.php`.
-- Public listing uses `PageController` and `ProjectController`.
-- API CRUD is handled in `src/Controllers/ApiController.php`.
-- Current next refactor target is repository plus service extraction for the `projects` flow.
+- Target flow for every PHP CRUD feature: **Route** (`routes/` or `config/routes.php`) → **Thin Controller** (input parsing/validation + response) → **Service / Action** (business rules and transactions) → **Repository / Model** (isolated persistence).
+- In modular `src/` projects (e.g., `AdminController`, `PageController`, `ProjectController`, `ApiController`), extract Service and Repository classes incrementally without breaking existing routes or contracts.
+- In Laravel `app/` projects, combine `FormRequest` (validation), `Policy` (authorization), `Action`/`Service` (domain logic), and Eloquent/Repository (persistence with eager loading to prevent N+1).
+- In legacy `htdocs/` scripts, wrap existing behavior with focused regression tests first, then extract pure validation/persistence helpers step by step.
+- Always cover happy path, invalid input, unauthorized access, and CSRF/auth failures before closing a CRUD change.
